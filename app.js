@@ -5,7 +5,7 @@
  document.documentElement.dataset.team=steelers?"steelers":"bills";
  if(steelers)document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#121212");
  const active=document.getElementById(steelers?"team-steelers":"team-bills");
- if(steelers){document.getElementById("team-bills").removeAttribute("aria-current");active.setAttribute("aria-current","page");document.title="Steelers · Bills TV";document.getElementById("teams").textContent="Steelers";const time=document.getElementById("kickoff");time.textContent="";time.removeAttribute("datetime");}
+ if(steelers){document.getElementById("team-bills").removeAttribute("aria-current");active.setAttribute("aria-current","page");document.title="Steelers TV";document.getElementById("app-label").textContent="Steelers TV";document.getElementById("teams").textContent="Steelers";const time=document.getElementById("kickoff");time.textContent="";time.removeAttribute("datetime");}
  try {
   const r=await fetch(steelers?"./steelers.json":"./game.json",{cache:"no-store",credentials:"omit"}); if(!r.ok) return;
   const g=await r.json();
