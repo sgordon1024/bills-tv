@@ -32,41 +32,42 @@ h1 small{font-size:.42em;font-weight:850;letter-spacing:-.025em;vertical-align:.
 .game-footer .game-actions .watch:first-child{flex:1 1 8rem}.game-footer .game-actions .cast{flex:1 1 12rem}.game-footer p:last-child{margin:.6rem 0 0}
 @media(max-height:500px) and (orientation:landscape){main{gap:.6rem}.teams-nav{margin-top:.25rem}h1{line-height:.95}.game-footer .cta{margin-top:.4rem;padding-top:.4rem}}
 
-/* Buffalo Blizzard is decorative, and scoped to Bills only. */
-html[data-team=bills] .matchup{
-  align-self:stretch;display:grid;align-content:center;grid-template-columns:minmax(0,1fr);
-  position:relative;overflow:hidden;
+
+/* Buffalo Blizzard is clipped to the Bills matchup lettering, not its backdrop. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  html[data-team=bills] h1#teams{
+    background-color:#4472b8;
+    background-image:url("./buffalo-blizzard.webp");
+    background-repeat:repeat;
+    background-size:clamp(116px,2.1em,264px);
+    background-position:8px 7px;
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    -webkit-text-stroke:clamp(1px,.009em,1.55px) #cbdbff;
+    animation:buffalo-letter-drift 192s linear infinite;
+  }
+  @media(prefers-reduced-motion:reduce){
+    html[data-team=bills] h1#teams{animation:none}
+  }
+  @media(forced-colors:active){
+    html[data-team=bills] h1#teams{animation:none;background:none;-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0}
+  }
 }
-html[data-team=bills] .matchup::before{
-  content:"";position:absolute;inset:-70px;pointer-events:none;
-  background:url("./buffalo-blizzard.webp") repeat 50% 50% / clamp(240px,54vw,390px);
-  mix-blend-mode:luminosity;opacity:.33;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 70px,#000 34%,#000 66%,transparent calc(100% - 70px));
-  mask-image:linear-gradient(to bottom,transparent 70px,#000 34%,#000 66%,transparent calc(100% - 70px));
-  animation:buffalo-flurry 192s linear infinite;
-}
-html[data-team=bills] .matchup h1{
-  position:relative;z-index:1;
-  text-shadow:0 2px 4px #081637,0 4px 18px #081637;
-}
-/* Closed asymmetric drift; the first and last frames are identical. */
-@keyframes buffalo-flurry{
-  0%,100%{transform:translate3d(0px,0px,0)}
-  8%{transform:translate3d(11px,-5px,0)}
-  16%{transform:translate3d(22px,-9px,0)}
-  24%{transform:translate3d(32px,-10px,0)}
-  32%{transform:translate3d(41px,-8px,0)}
-  40%{transform:translate3d(47px,-2px,0)}
-  48%{transform:translate3d(48px,8px,0)}
-  56%{transform:translate3d(43px,18px,0)}
-  64%{transform:translate3d(32px,24px,0)}
-  72%{transform:translate3d(18px,24px,0)}
-  80%{transform:translate3d(5px,19px,0)}
-  88%{transform:translate3d(-3px,11px,0)}
-  94%{transform:translate3d(-5px,4px,0)}
-}
-@media(prefers-reduced-motion:reduce){
-  html[data-team=bills] .matchup::before{animation:none;transform:none}
+@keyframes buffalo-letter-drift{
+  0%,100%{background-position:8px 7px}
+  8%{background-position:19px 2px}
+  16%{background-position:30px -2px}
+  24%{background-position:40px -3px}
+  32%{background-position:49px -1px}
+  40%{background-position:55px 5px}
+  48%{background-position:56px 15px}
+  56%{background-position:51px 25px}
+  64%{background-position:40px 31px}
+  72%{background-position:26px 31px}
+  80%{background-position:13px 26px}
+  88%{background-position:5px 18px}
+  94%{background-position:3px 11px}
 }
 </style><script src="./app.js?v=9" defer></script>
 </head>
