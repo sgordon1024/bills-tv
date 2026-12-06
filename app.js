@@ -2,6 +2,8 @@
 (async()=>{
  const status=document.getElementById("status"), watch=document.getElementById("watch"), cast=document.getElementById("cast");
  const steelers=new URLSearchParams(location.search).get("team")==="steelers";
+ document.documentElement.dataset.team=steelers?"steelers":"bills";
+ if(steelers)document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#121212");
  const active=document.getElementById(steelers?"team-steelers":"team-bills");
  if(steelers){document.getElementById("team-bills").removeAttribute("aria-current");active.setAttribute("aria-current","page");document.title="Steelers · Bills TV";document.getElementById("teams").textContent="Steelers";const time=document.getElementById("kickoff");time.textContent="";time.removeAttribute("datetime");}
  try {
