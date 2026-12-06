@@ -33,10 +33,23 @@
     const t=document.getElementById("kickoff");t.dateTime=g.kickoff;
     t.textContent=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles",timeZoneName:"short"}).format(new Date(kickoff));
   }
-  if(now<kickoff) status.textContent="No verified video link yet. Check back after kickoff.";
+  const countdown=document.getElementById("kickoff-countdown"), remaining=document.getElementById("kickoff-remaining");
+  let clockId=null;
+  function hideCountdown(){countdown.hidden=true;if(clockId!==null){clearInterval(clockId);clockId=null;}}
+  function updateCountdown(){
+   const seconds=Math.max(0,Math.ceil((kickoff-Date.now())/1000));
+   if(seconds===0){hideCountdown();status.textContent="Kickoff has passed. No verified feed yet.";return;}
+   const parts=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,"0"));
+   remaining.textContent=parts.join(":");
+  }
+  if(Number.isFinite(kickoff)&&now<kickoff) {
+   status.textContent="Watch appears when a feed is verified.";
+   countdown.hidden=false;updateCountdown();if(!countdown.hidden)clockId=setInterval(updateCountdown,1000);
+  }else if(Number.isFinite(kickoff)){status.textContent="Kickoff has passed. No verified feed yet.";}
   if(typeof g.watchUrl!=="string"||!Number.isFinite(kickoff)||!Number.isFinite(verified)||!Number.isFinite(until)||verified<kickoff-3600000||now<kickoff-3600000||verified>now||now>=until||until-kickoff>5*3600000) return;
   const url=new URL(g.watchUrl);if(url.protocol!=="https:"||url.username||url.password||url.origin===location.origin)return;
-  function hideExpired(){if(Date.now()>=until){watch.hidden=true;watch.removeAttribute("href");cast.hidden=true;cast.removeAttribute("href");status.textContent="No verified video link right now.";return true;}return false;}
+  function hideExpired(){if(Date.now()>=until){watch.hidden=true;watch.removeAttribute("href");cast.hidden=true;cast.removeAttribute("href");status.textContent="The verified link has expired.";return true;}return false;}
+  hideCountdown();
   watch.href=url.href;watch.hidden=false;
   cast.href="wvc-x-callback://open?url="+encodeURIComponent(url.href);cast.hidden=false;
   status.textContent=now<kickoff?"Pregame feed verified. Tap Watch game, then Play.":"This game feed was verified. Tap Watch game, then Play.";
