@@ -31,6 +31,43 @@ h1 small{font-size:.42em;font-weight:850;letter-spacing:-.025em;vertical-align:.
 .game-footer .watch{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:46px;line-height:1.2;text-align:center}
 .game-footer .game-actions .watch:first-child{flex:1 1 8rem}.game-footer .game-actions .cast{flex:1 1 12rem}.game-footer p:last-child{margin:.6rem 0 0}
 @media(max-height:500px) and (orientation:landscape){main{gap:.6rem}.teams-nav{margin-top:.25rem}h1{line-height:.95}.game-footer .cta{margin-top:.4rem;padding-top:.4rem}}
+
+/* Buffalo Blizzard is decorative, and scoped to Bills only. */
+html[data-team=bills] .matchup{
+  align-self:stretch;display:grid;align-content:center;grid-template-columns:minmax(0,1fr);
+  position:relative;overflow:hidden;
+}
+html[data-team=bills] .matchup::before{
+  content:"";position:absolute;inset:-70px;pointer-events:none;
+  background:url("./buffalo-blizzard.webp") repeat 50% 50% / clamp(240px,54vw,390px);
+  mix-blend-mode:luminosity;opacity:.33;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 70px,#000 34%,#000 66%,transparent calc(100% - 70px));
+  mask-image:linear-gradient(to bottom,transparent 70px,#000 34%,#000 66%,transparent calc(100% - 70px));
+  animation:buffalo-flurry 192s linear infinite;
+}
+html[data-team=bills] .matchup h1{
+  position:relative;z-index:1;
+  text-shadow:0 2px 4px #081637,0 4px 18px #081637;
+}
+/* Closed asymmetric drift; the first and last frames are identical. */
+@keyframes buffalo-flurry{
+  0%,100%{transform:translate3d(0px,0px,0)}
+  8%{transform:translate3d(11px,-5px,0)}
+  16%{transform:translate3d(22px,-9px,0)}
+  24%{transform:translate3d(32px,-10px,0)}
+  32%{transform:translate3d(41px,-8px,0)}
+  40%{transform:translate3d(47px,-2px,0)}
+  48%{transform:translate3d(48px,8px,0)}
+  56%{transform:translate3d(43px,18px,0)}
+  64%{transform:translate3d(32px,24px,0)}
+  72%{transform:translate3d(18px,24px,0)}
+  80%{transform:translate3d(5px,19px,0)}
+  88%{transform:translate3d(-3px,11px,0)}
+  94%{transform:translate3d(-5px,4px,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-team=bills] .matchup::before{animation:none;transform:none}
+}
 </style><script src="./app.js?v=9" defer></script>
 </head>
 <body><main><header class="app-header"><div class="page-bar"><div class="identity"><span class="team-mark" id="team-mark" aria-hidden="true">B</span><div class="label" id="app-label">Bills TV</div></div><button type="button" id="share-team" class="share-team">Share</button></div><nav class="teams-nav" aria-label="Choose a team"><a id="team-bills" href="./" aria-current="page">Bills</a><a id="team-steelers" href="?team=steelers">Steelers</a></nav><span class="share-result" id="share-result" role="status"></span><input id="share-link" class="share-link" type="url" readonly aria-label="Team link to copy" hidden></header>
