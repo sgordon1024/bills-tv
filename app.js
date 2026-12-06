@@ -1,8 +1,11 @@
 "use strict";
 (async()=>{
  const status=document.getElementById("status"), watch=document.getElementById("watch"), cast=document.getElementById("cast");
+ const steelers=new URLSearchParams(location.search).get("team")==="steelers";
+ const active=document.getElementById(steelers?"team-steelers":"team-bills");
+ if(steelers){document.getElementById("team-bills").removeAttribute("aria-current");active.setAttribute("aria-current","page");document.title="Steelers · Bills TV";document.getElementById("teams").textContent="Steelers";const time=document.getElementById("kickoff");time.textContent="";time.removeAttribute("datetime");}
  try {
-  const r=await fetch("./game.json",{cache:"no-store",credentials:"omit"}); if(!r.ok) return;
+  const r=await fetch(steelers?"./steelers.json":"./game.json",{cache:"no-store",credentials:"omit"}); if(!r.ok) return;
   const g=await r.json();
   if(typeof g.matchup==="string" && g.matchup.length<=70) {
     const h=document.getElementById("teams"), parts=g.matchup.split(" at ");
