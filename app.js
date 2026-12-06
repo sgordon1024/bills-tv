@@ -27,16 +27,24 @@
   const width=title.clientWidth;
   const lines=[...title.querySelectorAll(".match-away,.match-home")];
   if(!width||!lines.length)return;
-  const max=Math.min(176,Math.max(36,window.innerHeight*.24));
+  const landscape=window.innerWidth>window.innerHeight&&window.innerHeight<=500;
+  const min=34,max=Math.max(min,Math.floor(Math.min(240,window.innerHeight*(landscape?.235:.275))));
+  title.style.fontSize="";
   title.classList.add("fit");
-  const fits=px=>{
-   title.style.fontSize=px+"px";
-   return lines.every(line=>line.getBoundingClientRect().width<=width+.5);
-  };
-  if(!fits(36)){title.classList.remove("fit");title.style.fontSize="";return;}
-  let lo=36,hi=Math.floor(max);
-  while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(fits(mid))lo=mid;else hi=mid-1;}
-  title.style.fontSize=lo+"px";
+  for(const line of lines){
+   line.classList.remove("match-wrap");
+   const fits=px=>{
+    line.style.fontSize=px+"px";
+    return line.getBoundingClientRect().width<=width-.5;
+   };
+   if(!fits(min)){
+    line.classList.add("match-wrap");
+    continue;
+   }
+   let lo=min,hi=max;
+   while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(fits(mid))lo=mid;else hi=mid-1;}
+   line.style.fontSize=lo+"px";
+  }
  }
  window.addEventListener("resize",fitTitle,{passive:true});
  document.fonts?.ready.then(fitTitle);

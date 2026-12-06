@@ -97,7 +97,24 @@ h1 small{font-size:.42em;font-weight:850;letter-spacing:-.025em;vertical-align:.
   95%{background-position:-5.86px 9.57px}
   97.5%{background-position:1.07px 8.02px}
 }
-</style><script src="./app.js?v=9" defer></script>
+
+h1#teams{font-size:clamp(2.5rem,18vw,min(15rem,27dvh));font-weight:950;letter-spacing:-.068em}
+h1#teams.fit .match-wrap{width:auto;white-space:normal;overflow-wrap:anywhere}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  html[data-team=steelers] h1#teams{
+    background:#fffdf7 url("./steel-city-sparks.webp") repeat 8px 7px / clamp(116px,2.1em,264px);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;-webkit-text-stroke:0 transparent;text-shadow:none;
+    animation:buffalo-letter-drift 32s linear infinite;
+  }
+  @media(prefers-reduced-motion:reduce){
+    html[data-team=steelers] h1#teams{animation:none}
+  }
+  @media(forced-colors:active){
+    html[data-team=steelers] h1#teams{animation:none;background:none;-webkit-text-fill-color:CanvasText;-webkit-text-stroke:0}
+  }
+}
+</style><script src="./app.js?v=15" defer></script>
 </head>
 <body><main><header class="app-header"><div class="page-bar"><div class="identity"><span class="team-mark" id="team-mark" aria-hidden="true">B</span><div class="label" id="app-label">Bills TV</div></div><button type="button" id="share-team" class="share-team">Share</button></div><nav class="teams-nav" aria-label="Choose a team"><a id="team-bills" href="./" aria-current="page">Bills</a><a id="team-steelers" href="?team=steelers">Steelers</a></nav><span class="share-result" id="share-result" role="status"></span><input id="share-link" class="share-link" type="url" readonly aria-label="Team link to copy" hidden></header>
 <section class="matchup" aria-label="Matchup"><h1 id="teams"><span class="match-away">Bills</span><span class="match-home"><small>at</small> Patriots</span></h1></section>
