@@ -36,14 +36,16 @@ h1 small{font-size:.42em;font-weight:850;letter-spacing:-.025em;vertical-align:.
 /* Buffalo Blizzard is clipped to the Bills matchup lettering, not its backdrop. */
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   html[data-team=bills] h1#teams{
-    background-color:#4472b8;
-    background-image:url("./buffalo-blizzard.webp");
+    background-color:#fff;
+    background-image:url("./buffalo-blizzard-white.webp");
     background-repeat:repeat;
     background-size:clamp(116px,2.1em,264px);
     background-position:8px 7px;
     -webkit-background-clip:text;
     background-clip:text;
     -webkit-text-fill-color:transparent;
+    -webkit-text-stroke:0 transparent;
+    text-shadow:none;
     animation:buffalo-letter-drift 192s linear infinite;
   }
   @media(prefers-reduced-motion:reduce){
