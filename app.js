@@ -6,6 +6,21 @@
  if(steelers)document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#121212");
  const active=document.getElementById(steelers?"team-steelers":"team-bills");
  if(steelers){document.getElementById("team-bills").removeAttribute("aria-current");active.setAttribute("aria-current","page");document.title="Steelers TV";document.getElementById("app-label").textContent="Steelers TV";document.getElementById("teams").textContent="Steelers";const time=document.getElementById("kickoff");time.textContent="";time.removeAttribute("datetime");}
+ const share=document.getElementById("share-team"), shareResult=document.getElementById("share-result"), manual=document.getElementById("share-link");
+ const shareUrl=new URL("./",location.href);
+ if(steelers)shareUrl.searchParams.set("team","steelers");
+ const shareTitle=steelers?"Steelers TV":"Bills TV";
+ share.addEventListener("click",async()=>{
+  shareResult.textContent="";manual.hidden=true;
+  if(typeof navigator.share==="function"){
+   try{await navigator.share({title:shareTitle,url:shareUrl.href});return;}
+   catch(error){if(error?.name==="AbortError")return;}
+  }
+  if(navigator.clipboard?.writeText){
+   try{await navigator.clipboard.writeText(shareUrl.href);shareResult.textContent=shareTitle+" link copied.";return;}catch{}
+  }
+  manual.value=shareUrl.href;manual.hidden=false;manual.focus();manual.select();shareResult.textContent="Select and copy this link.";
+ });
  try {
   const r=await fetch(steelers?"./steelers.json":"./game.json",{cache:"no-store",credentials:"omit"}); if(!r.ok) return;
   const g=await r.json();
