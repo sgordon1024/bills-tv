@@ -13,12 +13,12 @@
     const t=document.getElementById("kickoff");t.dateTime=g.kickoff;
     t.textContent=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles",timeZoneName:"short"}).format(new Date(kickoff));
   }
-  if(now<kickoff) {status.textContent="No verified video link yet. Check back after kickoff.";return;}
-  if(typeof g.watchUrl!=="string"||!Number.isFinite(kickoff)||!Number.isFinite(verified)||!Number.isFinite(until)||verified<kickoff||verified>now||now>=until||until-kickoff>5*3600000) return;
+  if(now<kickoff) status.textContent="No verified video link yet. Check back after kickoff.";
+  if(typeof g.watchUrl!=="string"||!Number.isFinite(kickoff)||!Number.isFinite(verified)||!Number.isFinite(until)||verified<kickoff-3600000||now<kickoff-3600000||verified>now||now>=until||until-kickoff>5*3600000) return;
   const url=new URL(g.watchUrl);if(url.protocol!=="https:"||url.username||url.password||url.origin===location.origin)return;
   function hideExpired(){if(Date.now()>=until){watch.hidden=true;watch.removeAttribute("href");status.textContent="No verified video link right now.";return true;}return false;}
   watch.href=url.href;watch.hidden=false;
-  status.textContent="This link was checked after kickoff.";
+  status.textContent=now<kickoff?"Pregame feed verified. Tap Watch game, then Play.":"This game feed was verified. Tap Watch game, then Play.";
   watch.addEventListener("click",event=>{if(hideExpired())event.preventDefault();});
   window.addEventListener("pageshow",hideExpired);
   setTimeout(hideExpired,Math.max(0,until-Date.now()));
