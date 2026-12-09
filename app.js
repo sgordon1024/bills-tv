@@ -1,3 +1,4 @@
+import {knownGames,cachedGames,merge,pick,fetchGames} from "./rollover.mjs?v=1";
 "use strict";
 (async()=>{
  const status=document.getElementById("status"), watch=document.getElementById("watch"), cast=document.getElementById("cast");
@@ -49,69 +50,87 @@
  window.addEventListener("resize",fitTitle,{passive:true});
  document.fonts?.ready.then(fitTitle);
  fitTitle();
+ const kickoffNode=document.getElementById("kickoff");
  const countdown=document.getElementById("kickoff-countdown"),remaining=document.getElementById("kickoff-remaining");
- let clockId=null,expiryTimer=null,activeUntil=0,latestMatch=null,loading=false,generation=0;
- function hideCountdown(){countdown.hidden=true;if(clockId!==null){clearInterval(clockId);clockId=null;}}
- function hideActions(){
-  watch.hidden=true;watch.removeAttribute("href");cast.hidden=true;cast.removeAttribute("href");
-  activeUntil=0;if(expiryTimer!==null){clearTimeout(expiryTimer);expiryTimer=null;}
+ const team=steelers?"pit":"buf";
+ const official=steelers?"https://www.steelers.com/schedule/":"https://www.buffalobills.com/watch-live-games/how-to-watch";
+ const allowedHosts=["peacocktv.com","paramountplus.com","netflix.com","espn.com","primevideo.com","nbcsports.com","foxsports.com","cbssports.com","nfl.com","youtube.com","buffalobills.com","steelers.com"];
+ let rows=merge(knownGames(team),cachedGames(team)), record=null, loading=false, lastMatch, castUntil=0;
+ const timeFormat=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles",timeZoneName:"short"});
+ function setText(node,value){if(node.textContent!==value)node.textContent=value;}
+ function paintTitle(match){
+  if(match===lastMatch)return;
+  lastMatch=match;
+  const parts=match?.split(" at ");
+  if(parts?.length===2){
+   const away=document.createElement("span"),home=document.createElement("span"),at=document.createElement("small");
+   away.className="match-away";away.textContent=parts[0];home.className="match-home";at.textContent="at";
+   home.append(at," "+parts[1]);title.replaceChildren(away,home);fitTitle();
+  }else{title.textContent=steelers?"Steelers":"Bills";title.style.fontSize="";}
+  document.title=match?match+" | "+shareTitle:shareTitle;
  }
- function hideExpired(){
-  if(activeUntil&&Date.now()>=activeUntil){hideActions();status.textContent="The verified link has expired.";return true;}
-  return false;
+ function authorizedRecord(game,now){
+  if(!record||!game?.confirmed||record.matchup!==game.matchup||Date.parse(record.kickoff)!==game.kickoff)return null;
+  const verified=Date.parse(record.verifiedAt),until=Date.parse(record.expiresAt);
+  if(!(verified>=game.kickoff-3600000&&now>=game.kickoff-3600000&&verified<=now&&now<until&&until-game.kickoff<=5*3600000))return null;
+  try{
+   const url=new URL(record.watchUrl);
+   if(url.protocol!=="https:"||url.username||url.password||!allowedHosts.some(h=>url.hostname===h||url.hostname.endsWith("."+h)))return null;
+   return {url,until};
+  }catch{return null;}
  }
- for(const action of [watch,cast])action.addEventListener("click",event=>{if(hideExpired()||!activeUntil)event.preventDefault();});
- async function refreshFeed(){
- if(loading)return;loading=true;
- try {
-  const path=new URL(steelers?"./steelers.json":"./game.json",location.href);
-  path.searchParams.set("fresh",String(Date.now())+"-"+(++generation));
-  const r=await fetch(path.href,{cache:"no-store",credentials:"omit"});if(!r.ok)return;
-  const g=await r.json();
-  hideCountdown();
-  if(typeof g.matchup==="string" && g.matchup.length<=70 && g.matchup!==latestMatch) {
-    const h=document.getElementById("teams"), parts=g.matchup.split(" at ");
-    if(parts.length===2) {
-     const away=document.createElement("span"),home=document.createElement("span"),at=document.createElement("small");
-     away.className="match-away";away.textContent=parts[0];home.className="match-home";at.textContent="at";
-     home.append(at," "+parts[1]);h.replaceChildren(away,home);latestMatch=g.matchup;fitTitle();
-    }
+ function render(){
+  const now=Date.now(),game=pick(rows,now),feed=authorizedRecord(game,now);
+  paintTitle(game?.matchup);
+  const kickoff=game?.kickoff;
+  if(game?.confirmed){
+   kickoffNode.dateTime=new Date(kickoff).toISOString();
+   setText(kickoffNode,timeFormat.format(new Date(kickoff)));
+  }else{
+   kickoffNode.removeAttribute("datetime");
+   setText(kickoffNode,game?"Kickoff time TBD":"");
   }
-  const kickoff=Date.parse(g.kickoff),now=Date.now(), verified=Date.parse(g.verifiedAt), until=Date.parse(g.expiresAt);
-  if(Number.isFinite(kickoff)) {
-    const t=document.getElementById("kickoff");t.dateTime=g.kickoff;
-    t.textContent=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles",timeZoneName:"short"}).format(new Date(kickoff));
-  }
-  function updateCountdown(){
-   const seconds=Math.max(0,Math.ceil((kickoff-Date.now())/1000));
-   if(seconds===0){hideCountdown();status.textContent="Kickoff has passed. No verified feed yet.";return;}
+  countdown.hidden=game?.phase!=="upcoming";
+  if(!countdown.hidden){
+   const seconds=Math.max(0,Math.ceil((kickoff-now)/1000));
    const parts=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,"0"));
-   remaining.textContent=parts.join(":");
+   setText(remaining,parts.join(":"));
   }
-  const valid=typeof g.watchUrl==="string"&&Number.isFinite(kickoff)&&Number.isFinite(verified)&&Number.isFinite(until)
-   &&verified>=kickoff-3600000&&now>=kickoff-3600000&&verified<=now&&now<until&&until-kickoff<=5*3600000;
-  let url=null;
-  if(valid){try{const candidate=new URL(g.watchUrl);if(candidate.protocol==="https:"&&!candidate.username&&!candidate.password&&candidate.origin!==location.origin)url=candidate;}catch{}}
-  if(!url){
-   hideActions();
-   if(Number.isFinite(kickoff)&&now<kickoff){
-    status.textContent="Watch appears when a feed is verified.";
-    countdown.hidden=false;updateCountdown();if(!countdown.hidden)clockId=setInterval(updateCountdown,1000);
-   }else if(Number.isFinite(kickoff)){
-    status.textContent=Number.isFinite(until)&&now>=until?"The verified link has expired.":"Kickoff has passed. Checking for a verified feed.";
-   }
-   return;
-  }
-  watch.href=url.href;watch.hidden=false;
-  cast.href="wvc-x-callback://open?url="+encodeURIComponent(url.href);cast.hidden=false;
-  status.textContent=now<kickoff?"Pregame feed verified. Tap Watch game, then Play.":"This game feed was verified. Tap Watch game, then Play.";
-  activeUntil=until;if(expiryTimer!==null)clearTimeout(expiryTimer);
-  expiryTimer=setTimeout(hideExpired,Math.max(0,until-Date.now()));
- } catch{}finally{loading=false;}
+  const gameWindow=!!game&&(game.phase==="live"||game.phase==="checking");
+  watch.hidden=!(feed||gameWindow);
+  if(feed||gameWindow)watch.href=feed?.url.href??official;else watch.removeAttribute("href");
+  setText(watch,feed?"Watch game":"Official viewing options");
+  cast.hidden=!feed;
+  castUntil=feed?.until??0;
+  if(feed)cast.href="wvc-x-callback://open?url="+encodeURIComponent(feed.url.href);else cast.removeAttribute("href");
+  const message=!game?"No next game announced yet. This page checks automatically.":
+   feed?"Official game link verified.":
+   game.phase==="pending"?"Game delayed or postponed. Checking for an update.":
+   game.phase==="tbd"?"The countdown will start once kickoff is announced.":
+   game.phase==="live"?"Game in progress.":
+   game.phase==="checking"?"Kickoff has passed. Checking game status.":
+   "Counting down to the next game.";
+  setText(status,message);
  }
- function checkVisible(){hideExpired();if(document.visibilityState!=="hidden")void refreshFeed();}
+ cast.addEventListener("click",event=>{if(!castUntil||Date.now()>=castUntil){event.preventDefault();render();}});
+ async function refreshRecord(){
+  try{
+   const path=new URL(steelers?"./steelers.json":"./game.json",location.href);
+   const r=await fetch(path.href,{cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(7000)});
+   if(r.ok)record=await r.json();
+  }catch{}
+ }
+ async function refresh(){
+  if(loading||document.visibilityState==="hidden")return;
+  loading=true;
+  try{[rows]=await Promise.all([fetchGames(team,rows),refreshRecord()]);}
+  finally{loading=false;render();}
+ }
+ function checkVisible(){render();void refresh();}
  window.addEventListener("pageshow",checkVisible);
  document.addEventListener("visibilitychange",checkVisible);
- setInterval(checkVisible,20000);
- await refreshFeed();
+ window.addEventListener("online",checkVisible);
+ setInterval(render,1000);
+ setInterval(refresh,30000);
+ checkVisible();
 })();
